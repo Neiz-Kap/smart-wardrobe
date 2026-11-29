@@ -173,7 +173,7 @@
         "Final `make test`, `make lint`, `make build` all green"
       ],
       "priority": 12,
-      "passes": false
+      "passes": true
     }
   ]
 }

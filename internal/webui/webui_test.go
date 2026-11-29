@@ -28,6 +28,8 @@ func TestHandler(t *testing.T) {
 		{"client route falls back to index", http.MethodGet, "/loads/42", http.StatusOK, "spa"},
 		{"missing asset is 404", http.MethodGet, "/_nuxt/missing.js", http.StatusNotFound, ""},
 		{"post rejected", http.MethodPost, "/", http.StatusMethodNotAllowed, ""},
+		{"manifest", http.MethodGet, "/manifest.webmanifest", http.StatusOK, "{}"},
+		{"head on client route", http.MethodHead, "/basket", http.StatusOK, ""},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -35,6 +37,12 @@ func TestHandler(t *testing.T) {
 			h.ServeHTTP(rec, httptest.NewRequest(tc.method, tc.path, nil))
 			if rec.Code != tc.wantStatus {
 				t.Fatalf("status = %d, want %d", rec.Code, tc.wantStatus)
+			}
+			if tc.path == "/manifest.webmanifest" && rec.Header().Get("Content-Type") != "application/manifest+json" {
+				t.Fatalf("manifest content-type = %q", rec.Header().Get("Content-Type"))
+			}
+			if strings.HasPrefix(tc.path, "/_nuxt/") && rec.Code == http.StatusOK && !strings.Contains(rec.Header().Get("Cache-Control"), "immutable") {
+				t.Fatalf("hashed assets must be immutable: %q", rec.Header().Get("Cache-Control"))
 			}
 			if tc.wantBody != "" && !strings.Contains(rec.Body.String(), tc.wantBody) {
 				t.Fatalf("body = %q, want contains %q", rec.Body.String(), tc.wantBody)

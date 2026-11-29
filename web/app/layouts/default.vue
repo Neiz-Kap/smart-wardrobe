@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const route = useRoute()
+const session = useSession()
 
 const nav = [
   { to: '/', label: 'Гардероб', icon: 'i-lucide-shirt' },
@@ -17,6 +18,15 @@ function active(to: string) {
 <template>
   <div class="min-h-dvh pb-20">
     <main class="mx-auto w-full max-w-3xl px-3 pt-4 sm:px-4">
+      <UAlert
+        v-if="session.offline.value"
+        class="mb-4"
+        color="warning"
+        icon="i-lucide-wifi-off"
+        title="Нет связи с сервером"
+        description="Приложение открыто из кэша. Данные появятся, когда телефон снова будет в домашней сети."
+        :actions="[{ label: 'Повторить', onClick: () => reloadNuxtApp() }]"
+      />
       <slot />
     </main>
     <nav

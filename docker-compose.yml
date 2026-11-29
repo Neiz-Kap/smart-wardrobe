@@ -1,0 +1,15 @@
+services:
+  smart-laundry:
+    build: .
+    image: smart-laundry:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SL_ADDR: ":8080"
+      SL_DB_PATH: /data/smart-laundry.db
+      SL_UPLOAD_DIR: /data/uploads
+      # Optional: a fixed secret for session hashes (otherwise generated and kept in the DB).
+      SL_SESSION_SECRET: ${SL_SESSION_SECRET:-}
+    volumes:
+      - ./data:/data

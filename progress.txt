@@ -115,3 +115,18 @@
   Запустить → На сушку → Готово → В архив → вещи чистые → история. Скриншоты docs/screenshots/{machines,basket,loads}-375.png.
 - Грабли: VueDraggable — forceFallback (одинаково для мыши/тача); в тесте тосты сверху перехватывали pointerdown — ждать их исчезновения;
   длительность тостов сокращена до 2.5 с.
+
+[2026-11-29] US-012 — PWA, релизный бинарник, Docker, документация
+- @vite-pwa/nuxt 2.0.4: манифест «Умная стирка» (lang ru, standalone, иконки 192/512 + maskable из public/icon.svg через rsvg-convert),
+  registerType autoUpdate, generateSW (опция workbox устарела): глоб ассетов + shell. <NuxtPwaManifest/> в app.vue.
+- Грабли PWA: service worker собирается до того, как `nuxt generate` пишет HTML, поэтому shell добавлен через
+  additionalManifestEntries (верхний уровень опций, не внутри generateSW) с ревизией на сборку; @vite-pwa/nuxt срезает «.html» →
+  shell кэшируется как /200 и navigateFallback = '/200' (Go отдаёт /200 через SPA-fallback). /api исключён из navigateFallback.
+- Офлайн: useSession различает 401 и сетевую ошибку; middleware не редиректит офлайн, layout показывает «Нет связи с сервером».
+- Go: .webmanifest → application/manifest+json; тесты webui (fallback, HEAD, immutable для /_nuxt/, манифест); smoke.sh
+  проверяет health, единственный </html>, fallback, манифест, наличие shell в sw.js, JSON-404 для /api.
+- Dockerfile (node:24-alpine → golang:1.27-alpine → distroless/static nonroot, том /data, образ 16 МБ) + docker-compose.yml (./data:/data);
+  образ собран и проверен: health, SPA, создание домохозяйства, база в /data.
+- README: запуск, env, бэкап SQLite (.backup онлайн / копия при остановке), доступ из домашней сети (HTTPS для PWA: Tailscale serve
+  или Caddy tls internal), проверка устанавливаемости (DevTools/Lighthouse + e2e/pwa.spec.ts).
+- Итог: make lint, make test (Go + 19 vitest), make build, make smoke, make e2e (3 Playwright-сценария) — зелёные.
