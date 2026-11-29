@@ -60,3 +60,11 @@
 - Сессии: в БД хранится HMAC-SHA256(secret, token); secret = SL_SESSION_SECRET или сгенерированный и сохранённый в app_settings.
 - Server.Now инжектируется — тесты проверяют истечение приглашения и сессии. Изоляция: вещь домохозяйства B → 404 для A.
 - Тестовый хелпер api/helpers_test.go: newEnv (temp SQLite + httptest), client с cookie jar, expect(), signup(), reopen().
+
+[2026-11-29] US-007 — API вещей, носки, фото
+- /api/items: GET (?owner=&state=), POST, GET/PUT/DELETE /{id}; валидация с русскими сообщениями (422), неизвестные поля → 400.
+  Пропущенные weight_g / wears_before_wash / care_method / care_label берутся из care.CategoryDefaults и care.DefaultLabel(категория, ткань).
+- POST /{id}/wear: +1, при wear_count >= wears_before_wash → dirty; /dirty; /clean (сброс). Для in_load → 409. DELETE in_load → 409.
+- POST /{id}/photo: multipart поле photo, ≤ 5 МБ (MaxBytesReader + LimitReader), тип по http.DetectContentType (jpeg/png/webp),
+  файл <random>.ext в SL_UPLOAD_DIR, старый удаляется; GET /api/uploads/{file} — только для вещей своего домохозяйства, имя по regexp.
+- GET /api/catalog — категории с дефолтами, ткани, цвета, методы и дефолтные бирки по (категория, ткань) для формы.

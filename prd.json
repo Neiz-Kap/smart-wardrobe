@@ -102,7 +102,7 @@
         "HTTP tests cover create, validation errors, wear threshold transition and filters"
       ],
       "priority": 7,
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-008",

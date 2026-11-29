@@ -182,6 +182,51 @@ func (q *Queries) GetItem(ctx context.Context, arg GetItemParams) (Item, error) 
 	return i, err
 }
 
+const getItemByPhoto = `-- name: GetItemByPhoto :one
+SELECT id, household_id, owner_id, name, source_url, photo, category, color, fabric, has_print, bleeds, wears_before_wash, wear_count, state, care_method, weight_g, wash_max_temp_c, wash_mode, bleach, tumble, natural_dry, dry_shade, iron_max, dry_clean_allowed, wet_clean_allowed, load_id, created_at, updated_at FROM items WHERE photo = ? AND household_id = ?
+`
+
+type GetItemByPhotoParams struct {
+	Photo       string
+	HouseholdID int64
+}
+
+func (q *Queries) GetItemByPhoto(ctx context.Context, arg GetItemByPhotoParams) (Item, error) {
+	row := q.db.QueryRowContext(ctx, getItemByPhoto, arg.Photo, arg.HouseholdID)
+	var i Item
+	err := row.Scan(
+		&i.ID,
+		&i.HouseholdID,
+		&i.OwnerID,
+		&i.Name,
+		&i.SourceUrl,
+		&i.Photo,
+		&i.Category,
+		&i.Color,
+		&i.Fabric,
+		&i.HasPrint,
+		&i.Bleeds,
+		&i.WearsBeforeWash,
+		&i.WearCount,
+		&i.State,
+		&i.CareMethod,
+		&i.WeightG,
+		&i.WashMaxTempC,
+		&i.WashMode,
+		&i.Bleach,
+		&i.Tumble,
+		&i.NaturalDry,
+		&i.DryShade,
+		&i.IronMax,
+		&i.DryCleanAllowed,
+		&i.WetCleanAllowed,
+		&i.LoadID,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const listItems = `-- name: ListItems :many
 SELECT id, household_id, owner_id, name, source_url, photo, category, color, fabric, has_print, bleeds, wears_before_wash, wear_count, state, care_method, weight_g, wash_max_temp_c, wash_mode, bleach, tumble, natural_dry, dry_shade, iron_max, dry_clean_allowed, wet_clean_allowed, load_id, created_at, updated_at FROM items
 WHERE household_id = ?1
