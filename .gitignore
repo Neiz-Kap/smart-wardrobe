@@ -27,3 +27,4 @@ internal/webui/dist/*
 **/.omc/state/
 .omc/project-memory.json
 web/.omc/
+.omc/sessions/

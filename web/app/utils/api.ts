@@ -1,7 +1,7 @@
 import type { Http } from './http'
 import type {
   Catalog, Invite, Item, ItemFilters, ItemInput, Load, LoadStatus, Machine, MachineInput, Me, MoveResult,
-  PlanRequest, PlanResult, ProgramInput
+  PlanRequest, PlanResult
 } from './types'
 
 export function createApi(http: Http) {
@@ -25,7 +25,6 @@ export function createApi(http: Http) {
     deleteItem: (id: number) => http<null>(`/api/items/${id}`, { method: 'DELETE' }),
     wearItem: (id: number) => http<Item>(`/api/items/${id}/wear`, { method: 'POST' }),
     markDirty: (id: number) => http<Item>(`/api/items/${id}/dirty`, { method: 'POST' }),
-    markClean: (id: number) => http<Item>(`/api/items/${id}/clean`, { method: 'POST' }),
     uploadPhoto: (id: number, file: Blob) => {
       const form = new FormData()
       form.append('photo', file)
@@ -36,7 +35,6 @@ export function createApi(http: Http) {
     createMachine: (input: MachineInput) => http<Machine>('/api/machines', { method: 'POST', body: input }),
     updateMachine: (id: number, input: MachineInput) => http<Machine>(`/api/machines/${id}`, { method: 'PUT', body: input }),
     deleteMachine: (id: number) => http<null>(`/api/machines/${id}`, { method: 'DELETE' }),
-    programPresets: () => http<ProgramInput[]>('/api/machines/presets/programs'),
     applyPreset: (id: number) => http<Machine>(`/api/machines/${id}/apply-preset`, { method: 'POST' }),
 
     plan: (req: PlanRequest) => http<PlanResult>('/api/plan', { method: 'POST', body: req }),

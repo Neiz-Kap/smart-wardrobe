@@ -38,6 +38,3 @@ WHERE s.token_hash = ? AND s.expires_at > ?;
 
 -- name: DeleteSession :exec
 DELETE FROM sessions WHERE token_hash = ?;
-
--- name: DeleteExpiredSessions :exec
-DELETE FROM sessions WHERE expires_at <= ?;

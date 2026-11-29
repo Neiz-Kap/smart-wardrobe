@@ -30,17 +30,6 @@ function fakeApi(initial: Item[]) {
       const it = db.get(id)!
       it.state = 'dirty'
       return { ...it }
-    }),
-    markClean: vi.fn(async (id: number) => {
-      const it = db.get(id)!
-      it.state = 'clean'
-      it.wear_count = 0
-      return { ...it }
-    }),
-    deleteItem: vi.fn(async (id: number) => {
-      if (!db.has(id)) throw new Error('вещь не найдена')
-      db.delete(id)
-      return null
     })
   }
 }
@@ -51,7 +40,6 @@ describe('createItemsStore', () => {
     const store = createItemsStore(api)
     await store.load()
     expect(store.items.value.map(i => i.id)).toEqual([1, 2, 3])
-    expect(store.dirtyCount.value).toBe(1)
 
     await store.setFilters({ owner: 2 })
     expect(api.listItems).toHaveBeenLastCalledWith({ owner: 2, state: null })
@@ -68,7 +56,6 @@ describe('createItemsStore', () => {
     expect(store.items.value[0]).toMatchObject({ wear_count: 1, state: 'clean' })
     await store.wear(1)
     expect(store.items.value[0]).toMatchObject({ wear_count: 2, state: 'dirty' })
-    expect(store.dirtyCount.value).toBe(1)
   })
 
   it('drops items that no longer match the state filter', async () => {
@@ -76,18 +63,6 @@ describe('createItemsStore', () => {
     await store.setFilters({ state: 'clean' })
     await store.markDirty(1)
     expect(store.items.value.map(i => i.id)).toEqual([2])
-    await store.markClean(2)
-    expect(store.items.value.map(i => i.id)).toEqual([2])
-  })
-
-  it('removes items and reports errors', async () => {
-    const api = fakeApi([item(1)])
-    const store = createItemsStore(api)
-    await store.load()
-    expect(await store.remove(1)).toBe(true)
-    expect(store.items.value).toEqual([])
-    expect(await store.remove(1)).toBe(false)
-    expect(store.error.value).toBe('вещь не найдена')
   })
 
   it('keeps the error when loading fails', async () => {

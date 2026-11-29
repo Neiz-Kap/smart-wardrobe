@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import type { Api } from '~/utils/api'
 import type { Item, ItemFilters } from '~/utils/types'
 
@@ -6,7 +6,7 @@ import type { Item, ItemFilters } from '~/utils/types'
  * Wardrobe state: the item list with filters and the wear/dirty actions.
  * A factory over the API so it can be unit-tested without Nuxt.
  */
-export function createItemsStore(api: Pick<Api, 'listItems' | 'wearItem' | 'markDirty' | 'markClean' | 'deleteItem'>) {
+export function createItemsStore(api: Pick<Api, 'listItems' | 'wearItem' | 'markDirty'>) {
   const items = ref<Item[]>([])
   const filters = ref<ItemFilters>({ owner: null, state: null })
   const loading = ref(false)
@@ -50,28 +50,13 @@ export function createItemsStore(api: Pick<Api, 'listItems' | 'wearItem' | 'mark
 
   const wear = (id: number) => act(api.wearItem, id)
   const markDirty = (id: number) => act(api.markDirty, id)
-  const markClean = (id: number) => act(api.markClean, id)
-
-  async function remove(id: number) {
-    error.value = null
-    try {
-      await api.deleteItem(id)
-      items.value = items.value.filter(i => i.id !== id)
-      return true
-    } catch (e) {
-      error.value = e instanceof Error ? e.message : String(e)
-      return false
-    }
-  }
 
   async function setFilters(next: ItemFilters) {
     filters.value = { ...filters.value, ...next }
     await load()
   }
 
-  const dirtyCount = computed(() => items.value.filter(i => i.state === 'dirty').length)
-
-  return { items, filters, loading, error, load, setFilters, wear, markDirty, markClean, remove, dirtyCount }
+  return { items, filters, loading, error, load, setFilters, wear, markDirty }
 }
 
 export function useItems() {

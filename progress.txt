@@ -142,3 +142,10 @@
    отмена разрешена из created/running/drying.
 7. Ошибки декодера JSON и webui — только русские сообщения.
 8. Лимит 50% вместимости применяется и к заходам с шерстью независимо от режима бирки; тест TestWoolLoadsCappedAtHalf.
+
+[2026-11-29] Финальная чистка (ai-slop-cleaner, без изменения поведения)
+- Удалены неиспользуемые sqlc-запросы ReleaseItemFromLoad и DeleteExpiredSessions (+ перегенерация internal/store/db).
+- Фронт: из createItemsStore убраны неиспользуемые markClean/remove/dirtyCount; из API-клиента — markClean и programPresets
+  (эндпоинты сервера остались и покрыты Go-тестами); useSession больше не отдаёт наружу внутренние checked/refresh.
+- internal/api/loads.go: разбор {id} захода вынесен в loadPathID (было 5 копий).
+- Регрессия после чистки: make lint, make test (Go + 18 vitest), make build, scripts/smoke.sh, Playwright 3/3 — зелёные.

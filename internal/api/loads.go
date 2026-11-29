@@ -181,9 +181,8 @@ func (s *Server) listLoads(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) getLoad(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r, "id")
+	id, ok := loadPathID(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "заход не найден")
 		return
 	}
 	l, err := s.Store.GetLoad(r.Context(), currentUser(r).HouseholdID, id)
@@ -191,6 +190,15 @@ func (s *Server) getLoad(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, toLoadDTO(l))
+}
+
+// loadPathID parses the {id} of a load route or writes 404.
+func loadPathID(w http.ResponseWriter, r *http.Request) (int64, bool) {
+	id, ok := pathID(r, "id")
+	if !ok {
+		writeError(w, http.StatusNotFound, "заход не найден")
+	}
+	return id, ok
 }
 
 // loadResult maps store errors of load operations to HTTP responses and
@@ -218,9 +226,8 @@ type statusReq struct {
 }
 
 func (s *Server) setLoadStatus(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r, "id")
+	id, ok := loadPathID(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "заход не найден")
 		return
 	}
 	var req statusReq
@@ -235,9 +242,8 @@ func (s *Server) setLoadStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) archiveLoad(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r, "id")
+	id, ok := loadPathID(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "заход не найден")
 		return
 	}
 	l, err := s.Store.ArchiveLoad(r.Context(), currentUser(r).HouseholdID, id)
@@ -248,9 +254,8 @@ func (s *Server) archiveLoad(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) deleteLoad(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r, "id")
+	id, ok := loadPathID(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "заход не найден")
 		return
 	}
 	if !s.loadResult(w, r, s.Store.DeleteLoad(r.Context(), currentUser(r).HouseholdID, id)) {
@@ -272,9 +277,8 @@ type moveResp struct {
 }
 
 func (s *Server) moveLoadItem(w http.ResponseWriter, r *http.Request) {
-	id, ok := pathID(r, "id")
+	id, ok := loadPathID(w, r)
 	if !ok {
-		writeError(w, http.StatusNotFound, "заход не найден")
 		return
 	}
 	var req moveReq

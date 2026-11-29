@@ -61,9 +61,5 @@ WHERE load_id = ?;
 UPDATE items SET state = 'dirty', load_id = NULL, updated_at = CURRENT_TIMESTAMP
 WHERE load_id = ?;
 
--- name: ReleaseItemFromLoad :exec
-UPDATE items SET state = 'dirty', load_id = NULL, updated_at = CURRENT_TIMESTAMP
-WHERE id = ? AND load_id = ?;
-
 -- name: GetItemByPhoto :one
 SELECT * FROM items WHERE photo = ? AND household_id = ?;

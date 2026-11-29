@@ -398,21 +398,6 @@ func (q *Queries) PutItemInLoad(ctx context.Context, arg PutItemInLoadParams) er
 	return err
 }
 
-const releaseItemFromLoad = `-- name: ReleaseItemFromLoad :exec
-UPDATE items SET state = 'dirty', load_id = NULL, updated_at = CURRENT_TIMESTAMP
-WHERE id = ? AND load_id = ?
-`
-
-type ReleaseItemFromLoadParams struct {
-	ID     int64
-	LoadID *int64
-}
-
-func (q *Queries) ReleaseItemFromLoad(ctx context.Context, arg ReleaseItemFromLoadParams) error {
-	_, err := q.db.ExecContext(ctx, releaseItemFromLoad, arg.ID, arg.LoadID)
-	return err
-}
-
 const returnLoadItemsToDirty = `-- name: ReturnLoadItemsToDirty :exec
 UPDATE items SET state = 'dirty', load_id = NULL, updated_at = CURRENT_TIMESTAMP
 WHERE load_id = ?

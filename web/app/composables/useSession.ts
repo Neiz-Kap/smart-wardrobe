@@ -46,5 +46,5 @@ export function useSession() {
 
   const memberName = (id: number) => me.value?.members.find(m => m.id === id)?.display_name ?? '—'
 
-  return { me, offline, checked, refresh, ensure, set, logout, memberName }
+  return { me, offline, ensure, set, logout, memberName }
 }
