@@ -1,2 +1,11 @@
 # progress.txt — журнал ralph-итераций smart-laundry
 # Формат: [дата] US-xxx — что сделано, файлы, выводы/паттерны
+
+[2026-11-29] US-001 — каркас репозитория
+- Go-модуль github.com/oneivan/smart-laundry (go 1.27.1), chi v5.5.0; cmd/smart-laundry/main.go (SL_ADDR, graceful shutdown).
+- internal/api: Server.Handler(), GET /api/health, JSON 404 для неизвестных /api; internal/webui: go:embed all:dist + SPA-fallback на index.html.
+- web/: Nuxt 4.7 (шаблон ui), ssr:false, Nuxt UI 4.13, eslint (@nuxt/eslint), vitest 5 + happy-dom (обычный vitest, без nuxt-окружения:
+  API-клиент пишется как чистый TS с инжектируемым fetch — так тестируется без Nuxt runtime).
+- Makefile: test/lint/web/build/dev/smoke/sqlc; scripts/smoke.sh проверяет бинарник curl-ом (health, index.html, SPA fallback, /api 404).
+- Выводы: context7 MCP в окружении нет — сверяюсь с исходниками/типами пакетов в node_modules и `go doc`.
+  `nuxt generate` при ssr:false кладёт index.html/200.html/404.html в web/.output/public.

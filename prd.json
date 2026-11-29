@@ -16,7 +16,7 @@
         "LICENSE (MIT) and README.md with run instructions exist"
       ],
       "priority": 1,
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-002",

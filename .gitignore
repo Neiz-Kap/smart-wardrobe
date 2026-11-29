@@ -24,3 +24,6 @@ internal/webui/dist/*
 .env
 .env.*
 !.env.example
+**/.omc/state/
+.omc/project-memory.json
+web/.omc/
