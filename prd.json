@@ -130,7 +130,7 @@
         "HTTP tests cover plan, move, every valid and one invalid transition, and item state effects"
       ],
       "priority": 9,
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-010",

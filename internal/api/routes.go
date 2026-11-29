@@ -24,4 +24,12 @@ func (s *Server) routes(r chi.Router) {
 	r.Put("/machines/{id}", s.updateMachine)
 	r.Delete("/machines/{id}", s.deleteMachine)
 	r.Post("/machines/{id}/apply-preset", s.applyPreset)
+
+	r.Post("/plan", s.plan)
+	r.Get("/loads", s.listLoads)
+	r.Get("/loads/{id}", s.getLoad)
+	r.Patch("/loads/{id}/items", s.moveLoadItem)
+	r.Post("/loads/{id}/status", s.setLoadStatus)
+	r.Post("/loads/{id}/archive", s.archiveLoad)
+	r.Delete("/loads/{id}", s.deleteLoad)
 }

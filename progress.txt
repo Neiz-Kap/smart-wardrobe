@@ -74,3 +74,13 @@
 - «Ручная стирка» создаётся вместе с домохозяйством; DELETE → 409; PUT только имя/вместимость таза, программы → 422.
 - GET /api/machines/presets/programs — типовой набор (planner.TypicalPrograms); POST /{id}/apply-preset заменяет программы набором.
 - Валидация: имя ≤ 60, вместимость 0.5–20 кг (таз от 0.1), ≤ 30 программ, temp 0–95, spin 0–2000, mode из ProgramModes.
+
+[2026-11-29] US-009 — планирование корзины и жизненный цикл заходов
+- POST /api/plan {item_ids, machine_id, strategy, heavy_soil} → planner.PlanWith → store.CreateLoads (status created, вещи in_load);
+  ответ {loads, not_washable}; «не стирать» остаются dirty. Вещь не в состоянии dirty → 409.
+- PATCH /api/loads/{id}/items {item_id, to_load_id|null}: перенос между created-заходами (null → новый заход), пересчёт обоих через
+  planner.Evaluate; конфликты возвращаются и сохраняются в warnings; опустевший заход удаляется (deleted_load_id). Запущенный → 409.
+- POST /api/loads/{id}/status: created→running→drying→done, created|running|drying→cancelled, иначе 409.
+  done → вещи clean/wear 0; cancelled → dirty. POST /{id}/archive (любой, кроме archived) и DELETE → оставшиеся вещи clean/wear 0.
+- GET /api/loads (всё, кроме archived), ?archived=true — история. Тесты перезапускают сервер на том же файле БД (env.reopen).
+- Паттерн: бизнес-правила переходов в store/lifecycle.go (CanTransition), ошибки ErrInvalidTransition/ErrNotEditable → 409 в api.loadResult.
