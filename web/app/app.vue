@@ -15,7 +15,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <UApp :toaster="{ position: 'top-center' }">
+  <UApp :toaster="{ position: 'top-center', duration: 2500 }">
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

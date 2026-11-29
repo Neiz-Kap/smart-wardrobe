@@ -159,7 +159,7 @@
         "An end-to-end Playwright test (or scripted API+UI check) covers: add 3 items -> mark dirty -> plan -> start -> done -> items clean"
       ],
       "priority": 11,
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-012",
