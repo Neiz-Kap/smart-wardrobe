@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/oneivan/smart-laundry/internal/planner"
-	"github.com/oneivan/smart-laundry/internal/store"
+	"github.com/Neiz-Kap/smart-laundry/internal/planner"
+	"github.com/Neiz-Kap/smart-laundry/internal/store"
 )
 
 type programDTO struct {

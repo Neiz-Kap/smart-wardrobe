@@ -11,8 +11,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/oneivan/smart-laundry/internal/store"
-	"github.com/oneivan/smart-laundry/internal/store/db"
+	"github.com/Neiz-Kap/smart-laundry/internal/store"
+	"github.com/Neiz-Kap/smart-laundry/internal/store/db"
 )
 
 // MaxPhotoBytes is the largest accepted photo.

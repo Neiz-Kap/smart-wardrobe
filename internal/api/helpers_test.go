@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/oneivan/smart-laundry/internal/store"
+	"github.com/Neiz-Kap/smart-laundry/internal/store"
 )
 
 type testEnv struct {

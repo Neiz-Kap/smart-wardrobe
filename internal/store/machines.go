@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/oneivan/smart-laundry/internal/planner"
-	"github.com/oneivan/smart-laundry/internal/store/db"
+	"github.com/Neiz-Kap/smart-laundry/internal/planner"
+	"github.com/Neiz-Kap/smart-laundry/internal/store/db"
 )
 
 // HandWashMachineName is the name of the built-in hand-wash pseudo machine.

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/oneivan/smart-laundry/internal/care"
+	"github.com/Neiz-Kap/smart-laundry/internal/care"
 )
 
 // DefaultBasinG is the capacity of a hand-wash basin when the hand-wash

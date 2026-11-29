@@ -11,7 +11,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/oneivan/smart-laundry/internal/store/db"
+	"github.com/Neiz-Kap/smart-laundry/internal/store/db"
 )
 
 // ErrInviteUnusable is returned for unknown, used or expired invites.

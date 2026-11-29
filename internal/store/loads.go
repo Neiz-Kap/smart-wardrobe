@@ -6,8 +6,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/oneivan/smart-laundry/internal/planner"
-	"github.com/oneivan/smart-laundry/internal/store/db"
+	"github.com/Neiz-Kap/smart-laundry/internal/planner"
+	"github.com/Neiz-Kap/smart-laundry/internal/store/db"
 )
 
 // Load statuses.

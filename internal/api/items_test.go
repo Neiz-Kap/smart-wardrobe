@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/oneivan/smart-laundry/internal/care"
+	"github.com/Neiz-Kap/smart-laundry/internal/care"
 )
 
 func createItem(t *testing.T, c *client, body map[string]any) itemDTO {

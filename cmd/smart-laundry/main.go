@@ -11,9 +11,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/oneivan/smart-laundry/internal/api"
-	"github.com/oneivan/smart-laundry/internal/store"
-	"github.com/oneivan/smart-laundry/internal/webui"
+	"github.com/Neiz-Kap/smart-laundry/internal/api"
+	"github.com/Neiz-Kap/smart-laundry/internal/store"
+	"github.com/Neiz-Kap/smart-laundry/internal/webui"
 )
 
 func main() {

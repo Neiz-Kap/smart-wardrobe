@@ -1,4 +1,4 @@
-module github.com/oneivan/smart-laundry
+module github.com/Neiz-Kap/smart-laundry
 
 go 1.27.1
 

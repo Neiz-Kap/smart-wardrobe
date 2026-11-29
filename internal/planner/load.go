@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/oneivan/smart-laundry/internal/care"
+	"github.com/Neiz-Kap/smart-laundry/internal/care"
 )
 
 func buildLoad(items []Item, m Machine, s Strategy, opts Options, k groupKey) Load {

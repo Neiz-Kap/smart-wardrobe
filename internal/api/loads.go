@@ -6,10 +6,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/oneivan/smart-laundry/internal/care"
-	"github.com/oneivan/smart-laundry/internal/planner"
-	"github.com/oneivan/smart-laundry/internal/store"
-	"github.com/oneivan/smart-laundry/internal/store/db"
+	"github.com/Neiz-Kap/smart-laundry/internal/care"
+	"github.com/Neiz-Kap/smart-laundry/internal/planner"
+	"github.com/Neiz-Kap/smart-laundry/internal/store"
+	"github.com/Neiz-Kap/smart-laundry/internal/store/db"
 )
 
 type loadDTO struct {

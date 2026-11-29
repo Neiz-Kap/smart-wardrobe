@@ -9,7 +9,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	"github.com/oneivan/smart-laundry/internal/store"
+	"github.com/Neiz-Kap/smart-laundry/internal/store"
 )
 
 // Server holds the dependencies of the HTTP handlers.

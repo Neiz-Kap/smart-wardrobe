@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/oneivan/smart-laundry/internal/care"
+	"github.com/Neiz-Kap/smart-laundry/internal/care"
 )
 
 // Strategy controls how much a load may be "downgraded" (washed colder or

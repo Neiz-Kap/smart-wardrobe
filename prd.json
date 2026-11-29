@@ -8,7 +8,7 @@
       "title": "Repository skeleton and tooling",
       "description": "As a developer I want a buildable Go module, a Nuxt 4 app and a Makefile so that every later story has a working test/lint/build pipeline.",
       "acceptanceCriteria": [
-        "go.mod exists with module path github.com/oneivan/smart-laundry and Go version >= 1.26",
+        "go.mod exists with module path github.com/Neiz-Kap/smart-laundry and Go version >= 1.26",
         "cmd/smart-laundry/main.go starts an HTTP server on SL_ADDR (default :8080) with GET /api/health returning 200 JSON {\"status\":\"ok\"}, covered by a Go test using httptest",
         "web/ contains a Nuxt 4 app in SPA mode (ssr: false) with TypeScript, Nuxt UI, vitest and eslint configured via pnpm",
         "Makefile targets test, lint, web, build, dev exist and `make test`, `make lint`, `make build` all exit 0",

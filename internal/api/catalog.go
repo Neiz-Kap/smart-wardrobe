@@ -3,7 +3,7 @@ package api
 import (
 	"net/http"
 
-	"github.com/oneivan/smart-laundry/internal/care"
+	"github.com/Neiz-Kap/smart-laundry/internal/care"
 )
 
 type catalogDTO struct {
