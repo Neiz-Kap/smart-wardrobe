@@ -68,3 +68,9 @@
 - POST /{id}/photo: multipart поле photo, ≤ 5 МБ (MaxBytesReader + LimitReader), тип по http.DetectContentType (jpeg/png/webp),
   файл <random>.ext в SL_UPLOAD_DIR, старый удаляется; GET /api/uploads/{file} — только для вещей своего домохозяйства, имя по regexp.
 - GET /api/catalog — категории с дефолтами, ткани, цвета, методы и дефолтные бирки по (категория, ткань) для формы.
+
+[2026-11-29] US-008 — API машин и программ
+- /api/machines: GET, POST {name, capacity_kg, programs[]}, GET/PUT/DELETE /{id} (PUT заменяет список программ целиком).
+- «Ручная стирка» создаётся вместе с домохозяйством; DELETE → 409; PUT только имя/вместимость таза, программы → 422.
+- GET /api/machines/presets/programs — типовой набор (planner.TypicalPrograms); POST /{id}/apply-preset заменяет программы набором.
+- Валидация: имя ≤ 60, вместимость 0.5–20 кг (таз от 0.1), ≤ 30 программ, temp 0–95, spin 0–2000, mode из ProgramModes.

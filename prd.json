@@ -115,7 +115,7 @@
         "HTTP tests cover create with programs, update, delete and the undeletable hand-wash machine"
       ],
       "priority": 8,
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-009",
