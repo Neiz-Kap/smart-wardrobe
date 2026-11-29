@@ -29,7 +29,7 @@ func buildLoad(items []Item, m Machine, s Strategy, opts Options, k groupKey) Lo
 		load.WeightG += it.weight()
 	}
 	slices.Sort(load.ItemIDs)
-	load.CapacityG = capacityG(m, k.hand, merged.Wash.Mode)
+	load.CapacityG = capacityG(m, k.hand, merged.Wash.Mode, hasWool(items))
 	if load.WeightG > load.CapacityG {
 		load.Warnings = append(load.Warnings, fmt.Sprintf(
 			"Вещи тяжелее допустимой загрузки (%d г из %d г) — стирайте их отдельно или частями", load.WeightG, load.CapacityG))

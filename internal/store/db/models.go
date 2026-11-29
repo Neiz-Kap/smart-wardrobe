@@ -78,6 +78,7 @@ type Load struct {
 	Rationale   string
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
+	Cancelled   bool
 }
 
 type LoadItem struct {

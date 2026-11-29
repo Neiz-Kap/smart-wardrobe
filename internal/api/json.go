@@ -23,6 +23,7 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 }
 
 func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
+	// Decoder details stay out of the (Russian) user-facing message.
 	r.Body = http.MaxBytesReader(w, r.Body, maxJSONBody)
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
@@ -31,7 +32,7 @@ func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
 			writeError(w, http.StatusBadRequest, "пустое тело запроса")
 			return false
 		}
-		writeError(w, http.StatusBadRequest, "некорректный JSON: "+err.Error())
+		writeError(w, http.StatusBadRequest, "некорректный запрос: проверьте поля формы")
 		return false
 	}
 	return true

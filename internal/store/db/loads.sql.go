@@ -27,7 +27,7 @@ const createLoad = `-- name: CreateLoad :one
 INSERT INTO loads (
     household_id, machine_id, machine_name, position, status, strategy, heavy_soil,
     program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at, cancelled
 `
 
 type CreateLoadParams struct {
@@ -83,6 +83,7 @@ func (q *Queries) CreateLoad(ctx context.Context, arg CreateLoadParams) (Load, e
 		&i.Rationale,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Cancelled,
 	)
 	return i, err
 }
@@ -105,7 +106,7 @@ func (q *Queries) DeleteLoad(ctx context.Context, arg DeleteLoadParams) (int64, 
 }
 
 const getLoad = `-- name: GetLoad :one
-SELECT id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at FROM loads WHERE id = ? AND household_id = ?
+SELECT id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at, cancelled FROM loads WHERE id = ? AND household_id = ?
 `
 
 type GetLoadParams struct {
@@ -134,12 +135,13 @@ func (q *Queries) GetLoad(ctx context.Context, arg GetLoadParams) (Load, error) 
 		&i.Rationale,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Cancelled,
 	)
 	return i, err
 }
 
 const listActiveLoads = `-- name: ListActiveLoads :many
-SELECT id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at FROM loads WHERE household_id = ? AND status <> 'archived' ORDER BY position, id
+SELECT id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at, cancelled FROM loads WHERE household_id = ? AND status <> 'archived' ORDER BY position, id
 `
 
 func (q *Queries) ListActiveLoads(ctx context.Context, householdID int64) ([]Load, error) {
@@ -169,6 +171,7 @@ func (q *Queries) ListActiveLoads(ctx context.Context, householdID int64) ([]Loa
 			&i.Rationale,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Cancelled,
 		); err != nil {
 			return nil, err
 		}
@@ -184,7 +187,7 @@ func (q *Queries) ListActiveLoads(ctx context.Context, householdID int64) ([]Loa
 }
 
 const listArchivedLoads = `-- name: ListArchivedLoads :many
-SELECT id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at FROM loads WHERE household_id = ? AND status = 'archived' ORDER BY updated_at DESC, id DESC
+SELECT id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at, cancelled FROM loads WHERE household_id = ? AND status = 'archived' ORDER BY updated_at DESC, id DESC
 `
 
 func (q *Queries) ListArchivedLoads(ctx context.Context, householdID int64) ([]Load, error) {
@@ -214,6 +217,7 @@ func (q *Queries) ListArchivedLoads(ctx context.Context, householdID int64) ([]L
 			&i.Rationale,
 			&i.CreatedAt,
 			&i.UpdatedAt,
+			&i.Cancelled,
 		); err != nil {
 			return nil, err
 		}
@@ -351,6 +355,20 @@ func (q *Queries) ListLoadItemsForHousehold(ctx context.Context, householdID int
 	return items, nil
 }
 
+const markLoadCancelled = `-- name: MarkLoadCancelled :exec
+UPDATE loads SET cancelled = 1 WHERE id = ? AND household_id = ?
+`
+
+type MarkLoadCancelledParams struct {
+	ID          int64
+	HouseholdID int64
+}
+
+func (q *Queries) MarkLoadCancelled(ctx context.Context, arg MarkLoadCancelledParams) error {
+	_, err := q.db.ExecContext(ctx, markLoadCancelled, arg.ID, arg.HouseholdID)
+	return err
+}
+
 const nextLoadPosition = `-- name: NextLoadPosition :one
 SELECT CAST(COALESCE(MAX(position), 0) + 1 AS INTEGER) FROM loads WHERE household_id = ?
 `
@@ -380,7 +398,7 @@ func (q *Queries) RemoveLoadItem(ctx context.Context, arg RemoveLoadItemParams) 
 }
 
 const setLoadStatus = `-- name: SetLoadStatus :one
-UPDATE loads SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND household_id = ? RETURNING id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at
+UPDATE loads SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND household_id = ? RETURNING id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at, cancelled
 `
 
 type SetLoadStatusParams struct {
@@ -410,6 +428,7 @@ func (q *Queries) SetLoadStatus(ctx context.Context, arg SetLoadStatusParams) (L
 		&i.Rationale,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Cancelled,
 	)
 	return i, err
 }
@@ -418,7 +437,7 @@ const updateLoadPlan = `-- name: UpdateLoadPlan :one
 UPDATE loads SET program_name = ?, temp_c = ?, mode = ?, spin_rpm = ?, hand_wash = ?, plan_json = ?, rationale = ?,
     updated_at = CURRENT_TIMESTAMP
 WHERE id = ? AND household_id = ?
-RETURNING id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at
+RETURNING id, household_id, machine_id, machine_name, position, status, strategy, heavy_soil, program_name, temp_c, mode, spin_rpm, hand_wash, plan_json, rationale, created_at, updated_at, cancelled
 `
 
 type UpdateLoadPlanParams struct {
@@ -464,6 +483,7 @@ func (q *Queries) UpdateLoadPlan(ctx context.Context, arg UpdateLoadPlanParams) 
 		&i.Rationale,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Cancelled,
 	)
 	return i, err
 }

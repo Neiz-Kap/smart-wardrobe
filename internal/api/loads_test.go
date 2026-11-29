@@ -248,8 +248,20 @@ func TestCancelArchiveAndDeleteEffects(t *testing.T) {
 			t.Fatalf("cancel: item %+v", it)
 		}
 	}
-	// Archiving a cancelled load leaves the (dirty) items alone.
-	h.ivan.expect(http.StatusOK, http.MethodPost, fmt.Sprintf("/api/loads/%d/archive", load.ID), nil, nil)
+	// Editing an item while it sits in a load is refused (the load would go stale).
+	inLoad := planItems(t, h.ivan, h.machine.ID, "balanced", polo.ID).Loads[0]
+	if r := h.ivan.do(http.MethodPut, fmt.Sprintf("/api/items/%d", polo.ID), map[string]any{
+		"name": "x", "category": "polo", "color": "dark", "fabric": "cotton",
+	}); r.status != http.StatusConflict {
+		t.Fatalf("edit in_load item: %d", r.status)
+	}
+	h.ivan.expect(http.StatusOK, http.MethodPost, fmt.Sprintf("/api/loads/%d/status", inLoad.ID), map[string]string{"status": "cancelled"}, nil)
+
+	// Archiving a cancelled load leaves the (dirty) items alone and history marks it as cancelled.
+	h.ivan.expect(http.StatusOK, http.MethodPost, fmt.Sprintf("/api/loads/%d/archive", load.ID), nil, &l)
+	if !l.Cancelled || l.Status != "archived" {
+		t.Fatalf("archived cancelled load = %+v", l)
+	}
 	if it := getItemDTO(t, h.ivan, polo.ID); it.State != "dirty" {
 		t.Fatalf("archive of cancelled load changed item: %+v", it)
 	}

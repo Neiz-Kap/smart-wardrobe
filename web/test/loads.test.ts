@@ -4,7 +4,7 @@ import type { Load, LoadStatus } from '../app/utils/types'
 
 function load(id: number, position: number, status: LoadStatus = 'created', itemIds: number[] = []): Load {
   return {
-    id, position, status, strategy: 'balanced', heavy_soil: false, machine_id: 1, machine_name: 'Bosch', program: null,
+    id, position, status, cancelled: status === 'cancelled', strategy: 'balanced', heavy_soil: false, machine_id: 1, machine_name: 'Bosch', program: null,
     temp_c: 30, mode: 'mild', spin_rpm: 800, hand_wash: false, color: 'dark', bleeds: false, weight_g: 0, capacity_g: 3000,
     care_label: {
       wash: { max_temp_c: 30, mode: 'mild' }, bleach: 'none', dry: { tumble: 'none', natural: 'line', shade: false },

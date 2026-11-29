@@ -16,6 +16,7 @@ type loadDTO struct {
 	ID           int64            `json:"id"`
 	Position     int64            `json:"position"`
 	Status       string           `json:"status"`
+	Cancelled    bool             `json:"cancelled"`
 	Strategy     planner.Strategy `json:"strategy"`
 	HeavySoil    bool             `json:"heavy_soil"`
 	MachineID    *int64           `json:"machine_id"`
@@ -52,7 +53,7 @@ func nonNil(s []string) []string {
 func toLoadDTO(l store.Load) loadDTO {
 	p := l.Plan
 	out := loadDTO{
-		ID: l.ID, Position: l.Position, Status: l.Status, Strategy: planner.Strategy(l.Strategy), HeavySoil: l.HeavySoil,
+		ID: l.ID, Position: l.Position, Status: l.Status, Cancelled: l.Cancelled, Strategy: planner.Strategy(l.Strategy), HeavySoil: l.HeavySoil,
 		MachineID: l.MachineID, MachineName: l.MachineName, Program: p.Program, TempC: p.TempC, Mode: p.Mode,
 		SpinRPM: p.SpinRPM, HandWash: p.HandWash, Color: p.Color, Bleeds: p.Bleeds, WeightG: p.WeightG,
 		CapacityG: p.CapacityG, Label: p.Label, Detergent: nonNil(p.Detergent), PreTreatment: nonNil(p.PreTreatment),
@@ -158,6 +159,10 @@ func (s *Server) plan(w http.ResponseWriter, r *http.Request) {
 		})
 	}
 	saved, err := s.Store.CreateLoads(r.Context(), hh, newLoads)
+	if errors.Is(err, store.ErrItemNotDirty) {
+		writeError(w, http.StatusConflict, "часть вещей уже разложена по заходам — обновите корзину")
+		return
+	}
 	if err != nil {
 		s.internalError(w, r, err)
 		return

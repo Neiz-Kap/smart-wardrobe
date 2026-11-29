@@ -54,6 +54,7 @@ func run(logger *slog.Logger) error {
 		Logger:        logger,
 		Store:         st,
 		SessionSecret: secret,
+		SecureCookie:  os.Getenv("SL_SECURE_COOKIE") == "true",
 		UploadDir:     env("SL_UPLOAD_DIR", "./data/uploads"),
 		Static:        webui.Handler(webui.FS()),
 	}

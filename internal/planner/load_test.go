@@ -68,6 +68,15 @@ func TestDelicateLoadsCappedAtHalf(t *testing.T) {
 	}
 }
 
+func TestWoolLoadsCappedAtHalf(t *testing.T) {
+	// A wool item whose label allows a normal wash still gets the 50% cap.
+	wool := mk(1, "Шерстяные носки", care.ColorDark, lbl(40, care.ModeNormal, care.BleachNone, care.TumbleNone, care.DryFlat, 1),
+		fabric(care.FabricWool))
+	if l := mustPlan(t, []Item{wool}, machine(), StrategyBalanced).Loads[0]; l.CapacityG != 3000 {
+		t.Fatalf("wool capacity = %d", l.CapacityG)
+	}
+}
+
 func TestOversizedItemWarns(t *testing.T) {
 	duvet := mk(1, "Одеяло", care.ColorWhite, towelLabel, weight(7000))
 	res := mustPlan(t, []Item{duvet}, machine(), StrategyBalanced)

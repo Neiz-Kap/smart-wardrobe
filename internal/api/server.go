@@ -18,6 +18,9 @@ type Server struct {
 	Store  *store.Store
 	// SessionSecret is the HMAC key for session token hashes.
 	SessionSecret []byte
+	// SecureCookie forces the Secure flag on the session cookie, for
+	// deployments behind an HTTPS reverse proxy.
+	SecureCookie bool
 	// UploadDir is where item photos are stored.
 	UploadDir string
 	// Static serves the SPA for every non-/api path. May be nil.

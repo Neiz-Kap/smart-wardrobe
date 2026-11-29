@@ -10,6 +10,25 @@ import (
 	"strings"
 )
 
+const claimDirtyItem = `-- name: ClaimDirtyItem :execrows
+UPDATE items SET state = 'in_load', load_id = ?, updated_at = CURRENT_TIMESTAMP
+WHERE id = ? AND household_id = ? AND state = 'dirty'
+`
+
+type ClaimDirtyItemParams struct {
+	LoadID      *int64
+	ID          int64
+	HouseholdID int64
+}
+
+func (q *Queries) ClaimDirtyItem(ctx context.Context, arg ClaimDirtyItemParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, claimDirtyItem, arg.LoadID, arg.ID, arg.HouseholdID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const cleanLoadItems = `-- name: CleanLoadItems :exec
 UPDATE items SET state = 'clean', wear_count = 0, load_id = NULL, updated_at = CURRENT_TIMESTAMP
 WHERE load_id = ?

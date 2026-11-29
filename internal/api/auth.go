@@ -57,7 +57,7 @@ func (s *Server) startSession(w http.ResponseWriter, r *http.Request, userID int
 		Path:     "/",
 		MaxAge:   int(store.SessionTTL.Seconds()),
 		HttpOnly: true,
-		Secure:   r.TLS != nil,
+		Secure:   r.TLS != nil || s.SecureCookie,
 		SameSite: http.SameSiteLaxMode,
 	})
 	return true

@@ -70,6 +70,20 @@ func TestCreateItemAppliesDefaults(t *testing.T) {
 		t.Fatalf("update = %+v", upd)
 	}
 
+	// Updating without owner_id keeps the current owner.
+	var inv inviteDTO
+	c.expect(http.StatusCreated, http.MethodPost, fmt.Sprintf("/api/households/%d/invites", me.Household.ID), nil, &inv)
+	liya := env.client()
+	var liyaMe meDTO
+	liya.expect(http.StatusCreated, http.MethodPost, "/api/invites/"+inv.Token+"/accept", map[string]string{"display_name": "Лия"}, &liyaMe)
+	dress := createItem(t, liya, map[string]any{"name": "Платье", "category": "dress", "color": "colored", "fabric": "viscose"})
+	var kept itemDTO
+	c.expect(http.StatusOK, http.MethodPut, fmt.Sprintf("/api/items/%d", dress.ID),
+		map[string]any{"name": "Платье в цветочек", "category": "dress", "color": "colored", "fabric": "viscose"}, &kept)
+	if kept.OwnerID != liyaMe.User.ID {
+		t.Fatalf("owner changed to %d", kept.OwnerID)
+	}
+
 	c.expect(http.StatusNoContent, http.MethodDelete, fmt.Sprintf("/api/items/%d", jeans.ID), nil, nil)
 	if r := c.do(http.MethodGet, fmt.Sprintf("/api/items/%d", jeans.ID), nil); r.status != http.StatusNotFound {
 		t.Fatalf("deleted item: %d", r.status)

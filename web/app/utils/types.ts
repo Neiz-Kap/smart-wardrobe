@@ -128,6 +128,7 @@ export interface Load {
   id: number
   position: number
   status: LoadStatus
+  cancelled: boolean
   strategy: Strategy
   heavy_soil: boolean
   machine_id: number | null

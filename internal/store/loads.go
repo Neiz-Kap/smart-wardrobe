@@ -3,6 +3,7 @@ package store
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/oneivan/smart-laundry/internal/planner"
@@ -18,6 +19,9 @@ const (
 	StatusCancelled = "cancelled"
 	StatusArchived  = "archived"
 )
+
+// ErrItemNotDirty is returned when a planned item is no longer in the basket.
+var ErrItemNotDirty = errors.New("item is not dirty")
 
 // Load is a load row with its decoded plan and its items.
 type Load struct {
@@ -96,10 +100,16 @@ func (s *Store) CreateLoads(ctx context.Context, hh int64, loads []NewLoad) ([]L
 			}
 			loadID := row.ID
 			for _, itemID := range nl.Plan.ItemIDs {
-				if err := q.AddLoadItem(ctx, db.AddLoadItemParams{LoadID: loadID, ItemID: itemID}); err != nil {
+				// Claiming only dirty items inside the transaction keeps two concurrent
+				// plans from putting the same item into two loads.
+				n, err := q.ClaimDirtyItem(ctx, db.ClaimDirtyItemParams{LoadID: &loadID, ID: itemID, HouseholdID: hh})
+				if err != nil {
 					return err
 				}
-				if err := q.PutItemInLoad(ctx, db.PutItemInLoadParams{LoadID: &loadID, ID: itemID}); err != nil {
+				if n == 0 {
+					return fmt.Errorf("%w: item %d", ErrItemNotDirty, itemID)
+				}
+				if err := q.AddLoadItem(ctx, db.AddLoadItemParams{LoadID: loadID, ItemID: itemID}); err != nil {
 					return err
 				}
 			}

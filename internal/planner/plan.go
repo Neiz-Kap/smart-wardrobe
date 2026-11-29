@@ -45,7 +45,7 @@ func PlanWith(items []Item, m Machine, s Strategy, opts Options) (Result, error)
 
 	for _, k := range keys {
 		for _, cluster := range clusterByTolerance(groups[k], s.Tolerance()) {
-			capG := capacityG(m, k.hand, care.MergeAll(labels(cluster)...).Wash.Mode)
+			capG := capacityG(m, k.hand, care.MergeAll(labels(cluster)...).Wash.Mode, hasWool(cluster))
 			for _, bin := range packFFD(cluster, capG) {
 				load := buildLoad(bin, m, s, opts, k)
 				res.Loads = append(res.Loads, load)
@@ -260,8 +260,13 @@ func clusterByTolerance(items []Item, tol int) [][]Item {
 	return clusters
 }
 
-// capacityG returns the maximum load weight in grams.
-func capacityG(m Machine, hand bool, mode care.WashMode) int {
+func hasWool(items []Item) bool {
+	return slices.ContainsFunc(items, func(it Item) bool { return it.Fabric == care.FabricWool })
+}
+
+// capacityG returns the maximum load weight in grams. Delicate (mild and
+// stricter) and wool loads are filled to 50% only.
+func capacityG(m Machine, hand bool, mode care.WashMode, wool bool) int {
 	if hand {
 		if m.HandWash && m.CapacityKg > 0 {
 			return int(m.CapacityKg * 1000)
@@ -269,7 +274,7 @@ func capacityG(m Machine, hand bool, mode care.WashMode) int {
 		return DefaultBasinG
 	}
 	capG := int(m.CapacityKg * 1000)
-	if mode.Strictness() >= care.ModeMild.Strictness() {
+	if wool || mode.Strictness() >= care.ModeMild.Strictness() {
 		capG /= 2
 	}
 	return capG

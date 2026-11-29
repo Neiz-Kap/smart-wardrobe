@@ -108,7 +108,9 @@ type item struct {
 	label                  care.Label
 }
 
-func (s *Server) validateItem(r *http.Request, in itemInput) (item, string) {
+// validateItem checks in and applies defaults; defaultOwner is used when
+// owner_id is omitted (the caller on create, the current owner on update).
+func (s *Server) validateItem(r *http.Request, in itemInput, defaultOwner int64) (item, string) {
 	u := currentUser(r)
 	name, ok := cleanName(in.Name, 80)
 	if !ok {
@@ -125,7 +127,7 @@ func (s *Server) validateItem(r *http.Request, in itemInput) (item, string) {
 		return item{}, "неизвестная ткань"
 	}
 	out := item{
-		name: name, sourceURL: strings.TrimSpace(in.SourceURL), ownerID: u.ID, category: in.Category,
+		name: name, sourceURL: strings.TrimSpace(in.SourceURL), ownerID: defaultOwner, category: in.Category,
 		color: in.Color, fabric: in.Fabric, hasPrint: in.HasPrint, bleeds: in.Bleeds,
 		wears: defaults.WearsBeforeWash, weightG: defaults.WeightG, method: defaults.Method,
 		label: care.DefaultLabel(in.Category, in.Fabric), state: store.StateClean,
@@ -210,7 +212,7 @@ func (s *Server) createItem(w http.ResponseWriter, r *http.Request) {
 	if !decodeJSON(w, r, &in) {
 		return
 	}
-	v, msg := s.validateItem(r, in)
+	v, msg := s.validateItem(r, in, currentUser(r).ID)
 	if msg != "" {
 		writeError(w, http.StatusUnprocessableEntity, msg)
 		return
@@ -236,11 +238,17 @@ func (s *Server) updateItem(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if cur.State == store.StateInLoad {
+		// The load's settings were computed from the current label; editing it
+		// now would make the load instructions stale.
+		writeError(w, http.StatusConflict, "вещь в заходе на стирку — измените её после стирки")
+		return
+	}
 	var in itemInput
 	if !decodeJSON(w, r, &in) {
 		return
 	}
-	v, msg := s.validateItem(r, in)
+	v, msg := s.validateItem(r, in, cur.OwnerID)
 	if msg != "" {
 		writeError(w, http.StatusUnprocessableEntity, msg)
 		return

@@ -33,7 +33,7 @@ func Handler(root fs.FS) http.Handler {
 	files := http.FileServerFS(root)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
+			http.Error(w, "метод не поддерживается", http.StatusMethodNotAllowed)
 			return
 		}
 		name := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
@@ -60,7 +60,7 @@ func Handler(root fs.FS) http.Handler {
 func serveIndex(w http.ResponseWriter, r *http.Request, root fs.FS) {
 	data, err := fs.ReadFile(root, "index.html")
 	if err != nil {
-		http.Error(w, "web UI is not built: run `make web`", http.StatusNotFound)
+		http.Error(w, "интерфейс не собран: выполните `make web`", http.StatusNotFound)
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")

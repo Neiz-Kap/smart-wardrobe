@@ -317,3 +317,35 @@ func TestCreateHouseholdAddsHandWashMachine(t *testing.T) {
 		t.Fatalf("machines = %+v, %v", ms, err)
 	}
 }
+
+func TestCreateLoadsClaimsOnlyDirtyItems(t *testing.T) {
+	s, _ := openTemp(t)
+	ctx := context.Background()
+	f := seed(t, s)
+	m, err := s.CreateMachine(ctx, f.hh.ID, "Bosch", 6, []ProgramInput{{Name: "Хлопок", MaxTempC: 90, MaxSpin: 1400, Mode: planner.ProgramNormal}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	it, _ := s.Q.CreateItem(ctx, itemParams(f, "Поло", care.DefaultLabel(care.CategoryPolo, care.FabricCotton)))
+	res, err := planner.Plan(PlannerItems([]db.Item{it}, nil), PlannerMachine(m), planner.StrategyBalanced)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nl := NewLoad{MachineID: &m.ID, MachineName: m.Name, Strategy: planner.StrategyBalanced, Plan: res.Loads[0]}
+	if _, err := s.CreateLoads(ctx, f.hh.ID, []NewLoad{nl}); err != nil {
+		t.Fatal(err)
+	}
+	// A second, concurrent plan of the same basket must not claim the item again.
+	if _, err := s.CreateLoads(ctx, f.hh.ID, []NewLoad{nl}); !errors.Is(err, ErrItemNotDirty) {
+		t.Fatalf("second claim: %v", err)
+	}
+	loads, _ := s.ListLoads(ctx, f.hh.ID, false)
+	if len(loads) != 1 {
+		t.Fatalf("failed plan must roll back, got %d loads", len(loads))
+	}
+	// Items of another household cannot be claimed either.
+	other := seed(t, s)
+	if _, err := s.CreateLoads(ctx, other.hh.ID, []NewLoad{nl}); !errors.Is(err, ErrItemNotDirty) {
+		t.Fatalf("foreign claim: %v", err)
+	}
+}

@@ -47,7 +47,9 @@ func (s *Store) SetLoadStatus(ctx context.Context, hh, id int64, to string) (Loa
 		case StatusDone:
 			err = q.CleanLoadItems(ctx, &id)
 		case StatusCancelled:
-			err = q.ReturnLoadItemsToDirty(ctx, &id)
+			if err = q.ReturnLoadItemsToDirty(ctx, &id); err == nil {
+				err = q.MarkLoadCancelled(ctx, db.MarkLoadCancelledParams{ID: id, HouseholdID: hh})
+			}
 		}
 		if err != nil {
 			return err

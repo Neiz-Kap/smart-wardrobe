@@ -25,6 +25,9 @@ RETURNING *;
 -- name: SetLoadStatus :one
 UPDATE loads SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND household_id = ? RETURNING *;
 
+-- name: MarkLoadCancelled :exec
+UPDATE loads SET cancelled = 1 WHERE id = ? AND household_id = ?;
+
 -- name: DeleteLoad :execrows
 DELETE FROM loads WHERE id = ? AND household_id = ?;
 

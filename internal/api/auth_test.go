@@ -82,6 +82,15 @@ func TestHouseholdInviteFlow(t *testing.T) {
 	}
 }
 
+func TestSecureCookieBehindProxy(t *testing.T) {
+	env := newEnv(t)
+	env.api.SecureCookie = true
+	r := env.client().do(http.MethodPost, "/api/households", map[string]string{"display_name": "Иван"})
+	if r.status != http.StatusCreated || !strings.Contains(r.header.Get("Set-Cookie"), "Secure") {
+		t.Fatalf("cookie = %q", r.header.Get("Set-Cookie"))
+	}
+}
+
 func TestInviteExpires(t *testing.T) {
 	env := newEnv(t)
 	c, me := env.signup("Иван")

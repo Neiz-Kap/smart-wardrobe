@@ -31,6 +31,12 @@ function when(iso: string) {
         <span class="font-medium">{{ l.hand_wash ? 'Ручная стирка' : l.program?.name ?? l.machine_name }} · {{ tempLabel(l.temp_c) }}, {{ washModeLabels[l.mode].toLowerCase() }}</span>
         <span class="text-xs text-muted">{{ when(l.updated_at) }}</span>
       </div>
+      <UBadge
+        v-if="l.cancelled"
+        color="neutral"
+        variant="subtle"
+        label="Отменён — вещи вернулись в корзину"
+      />
       <p class="text-sm text-muted">
         {{ colorLabels[l.color] }} · {{ l.machine_name }}
       </p>

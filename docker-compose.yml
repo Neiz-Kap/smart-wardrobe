@@ -11,5 +11,7 @@ services:
       SL_UPLOAD_DIR: /data/uploads
       # Optional: a fixed secret for session hashes (otherwise generated and kept in the DB).
       SL_SESSION_SECRET: ${SL_SESSION_SECRET:-}
+      # Set to "true" when the app is reached through an HTTPS reverse proxy.
+      SL_SECURE_COOKIE: ${SL_SECURE_COOKIE:-false}
     volumes:
       - ./data:/data

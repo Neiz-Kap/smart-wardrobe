@@ -130,3 +130,15 @@
 - README: запуск, env, бэкап SQLite (.backup онлайн / копия при остановке), доступ из домашней сети (HTTPS для PWA: Tailscale serve
   или Caddy tls internal), проверка устанавливаемости (DevTools/Lighthouse + e2e/pwa.spec.ts).
 - Итог: make lint, make test (Go + 19 vitest), make build, make smoke, make e2e (3 Playwright-сценария) — зелёные.
+
+[2026-11-29] Ревью (architect, Opus): VERDICT APPROVED, 0 blocker/major, 8 minor — исправлены:
+1. Гонка двух одновременных POST /api/plan: вещи «захватываются» в транзакции запросом ClaimDirtyItem
+   (UPDATE … WHERE state='dirty' AND household_id=?, :execrows) → ErrItemNotDirty → 409; тест TestCreateLoadsClaimsOnlyDirtyItems.
+2. PUT /api/items/{id} для вещи in_load → 409 (иначе инструкция захода устаревает).
+3. PUT без owner_id сохраняет текущего владельца (validateItem получает defaultOwner).
+4. SL_SECURE_COOKIE=true — флаг Secure за HTTPS-прокси (README, docker-compose).
+5. Миграция 00002: loads.cancelled; история помечает отменённые заходы «Отменён — вещи вернулись в корзину».
+6. Осознанное отклонение от PRD «any->cancelled»: done → cancelled запрещён (409), иначе чистые вещи снова стали бы грязными;
+   отмена разрешена из created/running/drying.
+7. Ошибки декодера JSON и webui — только русские сообщения.
+8. Лимит 50% вместимости применяется и к заходам с шерстью независимо от режима бирки; тест TestWoolLoadsCappedAtHalf.

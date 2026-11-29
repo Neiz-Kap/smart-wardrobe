@@ -49,6 +49,10 @@ DELETE FROM items WHERE id = ? AND household_id = ?;
 -- name: PutItemInLoad :exec
 UPDATE items SET state = 'in_load', load_id = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?;
 
+-- name: ClaimDirtyItem :execrows
+UPDATE items SET state = 'in_load', load_id = ?, updated_at = CURRENT_TIMESTAMP
+WHERE id = ? AND household_id = ? AND state = 'dirty';
+
 -- name: CleanLoadItems :exec
 UPDATE items SET state = 'clean', wear_count = 0, load_id = NULL, updated_at = CURRENT_TIMESTAMP
 WHERE load_id = ?;
