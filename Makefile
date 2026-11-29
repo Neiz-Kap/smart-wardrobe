@@ -5,7 +5,7 @@ BIN      := bin/smart-laundry
 WEB_DIST := internal/webui/dist
 PNPM     := pnpm -C web
 
-.PHONY: test lint web build dev smoke sqlc clean
+.PHONY: test lint web build dev smoke e2e sqlc clean
 
 web/node_modules: web/package.json web/pnpm-lock.yaml
 	$(PNPM) install --frozen-lockfile
@@ -27,12 +27,18 @@ web: web/node_modules
 	$(PNPM) generate
 	find $(WEB_DIST) -mindepth 1 ! -name .gitkeep -delete
 	cp -r web/.output/public/. $(WEB_DIST)/
+	# 200.html is Nuxt's SPA shell; the prerendered index.html is not needed.
+	cp web/.output/public/200.html $(WEB_DIST)/index.html
 
 build: web
 	CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o $(BIN) ./cmd/smart-laundry
 
 smoke: build
 	./scripts/smoke.sh $(BIN)
+
+e2e: build
+	$(PNPM) exec playwright install chromium
+	$(PNPM) exec playwright test
 
 sqlc:
 	sqlc generate

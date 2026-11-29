@@ -14,6 +14,7 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   ui: {
+    fonts: false,
     eslint: {
       rules: {
         'no-unknown-classes': 'error',
@@ -26,6 +27,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
 
   nitro: {
+    prerender: {
+      crawlLinks: false,
+      routes: ['/']
+    },
     devProxy: {
       '/api': { target: 'http://localhost:8080/api', changeOrigin: true }
     }
@@ -37,6 +42,16 @@ export default defineNuxtConfig({
         commaDangle: 'never',
         braceStyle: '1tbs'
       }
+    }
+  },
+
+  icon: {
+    provider: 'none',
+    serverBundle: false,
+    fallbackToApi: false,
+    clientBundle: {
+      scan: true,
+      sizeLimitKb: 512
     }
   }
 })

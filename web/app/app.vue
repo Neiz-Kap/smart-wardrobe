@@ -1,6 +1,9 @@
 <script setup lang="ts">
 useHead({
-  meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
+  meta: [
+    { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+    { name: 'theme-color', content: '#0ea5e9' }
+  ],
   link: [{ rel: 'icon', href: '/favicon.ico' }],
   htmlAttrs: { lang: 'ru' }
 })
@@ -12,7 +15,9 @@ useSeoMeta({
 </script>
 
 <template>
-  <UApp>
-    <NuxtPage />
+  <UApp :toaster="{ position: 'top-center' }">
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
   </UApp>
 </template>

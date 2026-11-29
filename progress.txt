@@ -84,3 +84,20 @@
   done → вещи clean/wear 0; cancelled → dirty. POST /{id}/archive (любой, кроме archived) и DELETE → оставшиеся вещи clean/wear 0.
 - GET /api/loads (всё, кроме archived), ?archived=true — история. Тесты перезапускают сервер на том же файле БД (env.reopen).
 - Паттерн: бизнес-правила переходов в store/lifecycle.go (CanTransition), ошибки ErrInvalidTransition/ErrNotEditable → 409 в api.loadResult.
+
+[2026-11-29] US-010 — фронтенд: онбординг, гардероб, форма вещи
+- web/app/utils: http.ts (fetch-обёртка, ApiError), api.ts (типизированный клиент всех эндпоинтов), types.ts (DTO = JSON-теги Go),
+  labels.ts (русские подписи enum'ов). composables: useApi, useSession (useState me + глобальный middleware auth.global.ts),
+  useItems (фабрика createItemsStore(api) — тестируется vitest без Nuxt), useCatalog, useNotify (toasts).
+- Страницы: /welcome (создать домохозяйство), /invite/[token] (принять), /household (участники, копирование ссылки, выход),
+  / (гардероб: карточки с фото/владельцем/бейджем состояния, фильтры, «Надел» и «В грязное»), /items/new, /items/[id].
+- ItemForm: 4 шага (Основное → Цвет и ткань → Бирка → Фото); дефолты из /api/catalog (вес, носки, способ, бирка по категории+ткани),
+  поля, тронутые вручную, не перезаписываются. CareLabelEditor + CareSymbol (SVG-значки ISO 3758) — выбор кликом по значку с подписью.
+- Проверка 375px: Playwright e2e/wardrobe.spec.ts (iPhone SE viewport 375×740) — онбординг → приглашение во втором контексте →
+  добавление вещи → «Надел» → «Грязная», без горизонтального скролла. Скриншоты: docs/screenshots/{household,care-label,wardrobe}-375.png.
+  Запуск: `make e2e` (собирает бинарник, поднимает его на :18090 со свежей БД через web/e2e/serve.sh).
+- Грабли: (1) vue-tsc ломает кодоген на атрибуте placeholder="https://" («//») — все выражения после него дают ложные
+  «Property 'value' does not exist»; (2) скрытые v-show поля с min/step блокируют submit HTML5-валидацией → form novalidate;
+  (3) `nuxt generate` перезаписывает index.html без усечения (хвост мусора после </html>) — в make web используем 200.html как index.html,
+  crawlLinks выключен, smoke.sh проверяет единственный </html>; (4) vue нужно явно добавить в зависимости для vitest (pnpm strict);
+  (5) иконки — @nuxt/icon clientBundle scan + provider none (в статическом SPA нет /api/_nuxt_icon).

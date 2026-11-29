@@ -144,7 +144,7 @@
         "UI texts are Russian; layout works at 375px width (verified by a Playwright or manual screenshot recorded in progress.txt)"
       ],
       "priority": 10,
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-011",

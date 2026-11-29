@@ -26,6 +26,8 @@ fail() { echo "SMOKE FAIL: $*" >&2; cat bin/.smoke/server.log >&2; exit 1; }
 
 [[ "$(curl -fsS "${base}/api/health")" == *'"status":"ok"'* ]] || fail "health"
 curl -fsS "${base}/" | grep -q '<div id="__nuxt"' || fail "index.html at /"
+shell="$(curl -fsS "${base}/")"
+[[ "$(grep -o '</html>' <<<"${shell}" | wc -l)" == "1" && "${shell}" == *'</html>' ]] || fail "index.html must end with a single </html>"
 curl -fsS "${base}/wardrobe/some/client/route" | grep -q '<div id="__nuxt"' || fail "SPA fallback"
 code="$(curl -s -o /dev/null -w '%{http_code}' "${base}/api/does-not-exist")"
 [[ "${code}" == "404" ]] || fail "unknown /api path returned ${code}, want 404"

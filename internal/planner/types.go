@@ -115,12 +115,12 @@ func (m ProgramMode) WashMode() care.WashMode {
 
 // Program is a washing machine program.
 type Program struct {
-	ID         int64
-	Name       string
-	MaxTempC   int
-	MaxSpin    int
-	Mode       ProgramMode
-	HasPrewash bool
+	ID         int64       `json:"id"`
+	Name       string      `json:"name"`
+	MaxTempC   int         `json:"max_temp_c"`
+	MaxSpin    int         `json:"max_spin"`
+	Mode       ProgramMode `json:"mode"`
+	HasPrewash bool        `json:"has_prewash"`
 }
 
 // Machine is a washing machine or the hand-wash pseudo machine.
