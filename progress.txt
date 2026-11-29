@@ -9,3 +9,10 @@
 - Makefile: test/lint/web/build/dev/smoke/sqlc; scripts/smoke.sh проверяет бинарник curl-ом (health, index.html, SPA fallback, /api 404).
 - Выводы: context7 MCP в окружении нет — сверяюсь с исходниками/типами пакетов в node_modules и `go doc`.
   `nuxt generate` при ssr:false кладёт index.html/200.html/404.html в web/.output/public.
+
+[2026-11-29] US-002 — модель бирок internal/care
+- care.go: Label{Wash{MaxTempC,Mode},Bleach,Dry{Tumble,Natural,Shade},IronMax,Professional}; порядки строгости
+  WashModes/Bleaches/Tumbles/NaturalDries; TempSteps 95/60/40/30/cold(20)/none(0), TempStep(t); Merge/MergeAll/Lenient.
+- «Не стирать» нормализуется: MaxTempC=0 ⇔ Mode=do_not_wash (Normalize), поэтому Merge коммутативен и идемпотентен.
+- catalog.go: Method, ColorGroup, Fabric, Category + дефолты (вес/носок/метод/бирка) и лимиты тканей; DefaultLabel = Merge(категория, ткань).
+- Тесты: коммутативность, ассоциативность, идемпотентность, Lenient как нейтральный элемент, strictest-wins по каждому полю. Покрытие 96%.

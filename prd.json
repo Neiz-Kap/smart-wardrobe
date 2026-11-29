@@ -29,7 +29,7 @@
         "Table-driven tests cover Merge commutativity, idempotence and strictest-wins for every field; `go test ./internal/care/...` passes"
       ],
       "priority": 2,
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-003",
