@@ -45,10 +45,17 @@ func run(logger *slog.Logger) error {
 	defer st.Close()
 	logger.Info("database ready", "path", dbPath)
 
+	secret, err := st.SessionSecret(ctx, os.Getenv("SL_SESSION_SECRET"))
+	if err != nil {
+		return err
+	}
+
 	srv := &api.Server{
-		Logger: logger,
-		Store:  st,
-		Static: webui.Handler(webui.FS()),
+		Logger:        logger,
+		Store:         st,
+		SessionSecret: secret,
+		UploadDir:     env("SL_UPLOAD_DIR", "./data/uploads"),
+		Static:        webui.Handler(webui.FS()),
 	}
 
 	httpSrv := &http.Server{

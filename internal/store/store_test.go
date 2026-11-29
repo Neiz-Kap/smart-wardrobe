@@ -285,3 +285,35 @@ func TestLoadsWithItemsSurviveReopen(t *testing.T) {
 		t.Fatalf("double delete: %v", err)
 	}
 }
+
+func TestSessionSecretPersisted(t *testing.T) {
+	s, _ := openTemp(t)
+	ctx := context.Background()
+	first, err := s.SessionSecret(ctx, "")
+	if err != nil || len(first) < 32 {
+		t.Fatalf("generated secret = %q, %v", first, err)
+	}
+	second, _ := s.SessionSecret(ctx, "")
+	if string(first) != string(second) {
+		t.Fatal("generated secret must be stable")
+	}
+	if got, _ := s.SessionSecret(ctx, "from-env"); string(got) != "from-env" {
+		t.Fatalf("configured secret ignored: %q", got)
+	}
+	if HashToken([]byte("a"), "t") == HashToken([]byte("b"), "t") {
+		t.Fatal("hash must depend on secret")
+	}
+}
+
+func TestCreateHouseholdAddsHandWashMachine(t *testing.T) {
+	s, _ := openTemp(t)
+	ctx := context.Background()
+	acc, err := s.CreateHousehold(ctx, "Дом", "Иван")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ms, err := s.ListMachines(ctx, acc.Household.ID)
+	if err != nil || len(ms) != 1 || !ms[0].IsHandWash || ms[0].Name != HandWashMachineName {
+		t.Fatalf("machines = %+v, %v", ms, err)
+	}
+}

@@ -51,3 +51,12 @@
   (CreateLoads в одной транзакции + items→in_load, Get/List active|archived, Delete → вещи clean), конвертеры в planner.*.
 - Паттерны: флаги — BOOLEAN (sqlc даёт bool); фильтры `col = coalesce(sqlc.narg(x), col)` дают *T параметры;
   sqlc.embed(li), sqlc.embed(i) для join'ов. План захода (planner.Load) хранится JSON в loads.plan_json.
+
+[2026-11-29] US-006 — домохозяйства, приглашения, сессии
+- POST /api/households {name?, display_name} → household + первый user + встроенная «Ручная стирка», cookie sl_session
+  (HttpOnly, SameSite=Lax, Path=/, Secure при TLS, 1 год). GET /api/me → user, household, members. POST /api/logout.
+- POST /api/households/{id}/invites → {token, path:/invite/<token>, expires_at} (7 дней, одноразовый; чужой id → 404);
+  GET /api/invites/{token} (публично: название домохозяйства для страницы принятия); POST /api/invites/{token}/accept {display_name}.
+- Сессии: в БД хранится HMAC-SHA256(secret, token); secret = SL_SESSION_SECRET или сгенерированный и сохранённый в app_settings.
+- Server.Now инжектируется — тесты проверяют истечение приглашения и сессии. Изоляция: вещь домохозяйства B → 404 для A.
+- Тестовый хелпер api/helpers_test.go: newEnv (temp SQLite + httptest), client с cookie jar, expect(), signup(), reopen().
