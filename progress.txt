@@ -16,3 +16,13 @@
 - «Не стирать» нормализуется: MaxTempC=0 ⇔ Mode=do_not_wash (Normalize), поэтому Merge коммутативен и идемпотентен.
 - catalog.go: Method, ColorGroup, Fabric, Category + дефолты (вес/носок/метод/бирка) и лимиты тканей; DefaultLabel = Merge(категория, ткань).
 - Тесты: коммутативность, ассоциативность, идемпотентность, Lenient как нейтральный элемент, strictest-wins по каждому полю. Покрытие 96%.
+
+[2026-11-29] US-003 — планировщик: группы, strictest-wins, стратегии
+- internal/planner: Plan(items, machine, strategy) и PlanWith(..., Options{HeavySoil}); импортирует только internal/care.
+- Шаги: «не стирать» (dry_clean/steam_only/do_not_wash) → NotWashable с рекомендацией; жёсткие группы groupKey{hand,color,bleeds}
+  (bleeds под minimum → в dark с предупреждением о салфетке-ловушке); кластеризация по допуску (strictest-first, first-fit:
+  вещь входит в кластер, если после Merge ни одна вещь не «понижена» больше чем на tol ступеней по температуре и режиму);
+  затем FFD-упаковка по весу и сборка захода.
+- Downgrade считается по TempStep и WashMode.Strictness; tolerance: quality=1, balanced=2, minimum=∞.
+- Фикстура владельца: поло FILA (30°, деликатная, принт, без барабана) + чёрное бельё Лии (40°, обычная) → один тёмный заход 30° деликатная.
+- Детерминизм: входные вещи сортируются по id, все сортировки стабильные с id в конце ключа; тест с обратным порядком входа.
