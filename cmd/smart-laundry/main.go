@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/oneivan/smart-laundry/internal/api"
+	"github.com/oneivan/smart-laundry/internal/store"
 	"github.com/oneivan/smart-laundry/internal/webui"
 )
 
@@ -32,9 +33,21 @@ func env(key, def string) string {
 
 func run(logger *slog.Logger) error {
 	addr := env("SL_ADDR", ":8080")
+	dbPath := env("SL_DB_PATH", "./data/smart-laundry.db")
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	st, err := store.Open(ctx, dbPath)
+	if err != nil {
+		return err
+	}
+	defer st.Close()
+	logger.Info("database ready", "path", dbPath)
 
 	srv := &api.Server{
 		Logger: logger,
+		Store:  st,
 		Static: webui.Handler(webui.FS()),
 	}
 
@@ -43,9 +56,6 @@ func run(logger *slog.Logger) error {
 		Handler:           srv.Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
-
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 
 	errCh := make(chan error, 1)
 	go func() {

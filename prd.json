@@ -74,7 +74,7 @@
         "Repository tests against a temp SQLite file cover create/read/update/delete for items, machines with programs, and loads with their items"
       ],
       "priority": 5,
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-006",

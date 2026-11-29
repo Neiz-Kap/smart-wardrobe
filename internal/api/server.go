@@ -7,11 +7,14 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+
+	"github.com/oneivan/smart-laundry/internal/store"
 )
 
 // Server holds the dependencies of the HTTP handlers.
 type Server struct {
 	Logger *slog.Logger
+	Store  *store.Store
 	// Static serves the SPA for every non-/api path. May be nil.
 	Static http.Handler
 }

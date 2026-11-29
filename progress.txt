@@ -39,3 +39,15 @@
 - Evaluate(items, machine, strategy, opts) — пересчёт захода после ручного перемещения + список конфликтов (для US-009).
 - presets.go: TypicalPrograms() (Хлопок, Синтетика, Деликатная, Шерсть, Ручная, Быстрая, Спорт) — переиспользуется в API.
 - Покрытие internal/planner: 100%.
+
+[2026-11-29] US-005 — хранилище: схема, миграции, репозитории
+- internal/store/migrations/00001_init.sql (goose, embed): app_settings, households, users, invites, sessions, machines,
+  programs, loads, items (бирка — колонками на items; items.load_id = текущий заход), load_items. CHECK-ограничения на enum'ы,
+  частичный уникальный индекс: одна «Ручная стирка» на домохозяйство.
+- sqlc.yaml (engine sqlite, emit_pointers_for_null_types) → internal/store/db; `sqlc diff` добавлен в `make lint`.
+- store.Open: DSN modernc `_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_txlock=immediate`,
+  goose.NewProvider(DialectSQLite3, db, fs.Sub(embed)).Up на старте. main.go открывает SL_DB_PATH (по умолчанию ./data/smart-laundry.db).
+- Репозитории: машины с программами (Create/Update с заменой программ/Get/List/Delete, ErrProtected для ручной), заходы
+  (CreateLoads в одной транзакции + items→in_load, Get/List active|archived, Delete → вещи clean), конвертеры в planner.*.
+- Паттерны: флаги — BOOLEAN (sqlc даёт bool); фильтры `col = coalesce(sqlc.narg(x), col)` дают *T параметры;
+  sqlc.embed(li), sqlc.embed(i) для join'ов. План захода (planner.Load) хранится JSON в loads.plan_json.

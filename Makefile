@@ -17,6 +17,7 @@ test: web/node_modules
 
 lint: web/node_modules
 	go vet ./...
+	sqlc diff
 	@out="$$(gofmt -l cmd internal)"; \
 	  if [ -n "$$out" ]; then echo "gofmt needed:"; echo "$$out"; exit 1; fi
 	$(PNPM) lint
