@@ -1,0 +1,179 @@
+{
+  "project": "smart-laundry",
+  "branchName": "main",
+  "description": "MVP of 'Smart Laundry': a household wardrobe + deterministic laundry planner. Go (chi, sqlc, goose, modernc sqlite) backend serving an embedded Nuxt 4 SPA (Vue 3, TS, Nuxt UI, PWA) as a single binary. Full spec in docs/SPEC.md, conventions in CLAUDE.md.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Repository skeleton and tooling",
+      "description": "As a developer I want a buildable Go module, a Nuxt 4 app and a Makefile so that every later story has a working test/lint/build pipeline.",
+      "acceptanceCriteria": [
+        "go.mod exists with module path github.com/oneivan/smart-laundry and Go version >= 1.26",
+        "cmd/smart-laundry/main.go starts an HTTP server on SL_ADDR (default :8080) with GET /api/health returning 200 JSON {\"status\":\"ok\"}, covered by a Go test using httptest",
+        "web/ contains a Nuxt 4 app in SPA mode (ssr: false) with TypeScript, Nuxt UI, vitest and eslint configured via pnpm",
+        "Makefile targets test, lint, web, build, dev exist and `make test`, `make lint`, `make build` all exit 0",
+        "`make build` produces bin/smart-laundry which serves the generated Nuxt index.html at / via go:embed (verified by a Go test or a scripted curl check)",
+        "LICENSE (MIT) and README.md with run instructions exist"
+      ],
+      "priority": 1,
+      "passes": false
+    },
+    {
+      "id": "US-002",
+      "title": "Care label domain model",
+      "description": "As the planner I need a typed ISO 3758 / GINETEX care label model with category defaults so that items can be compared by strictness.",
+      "acceptanceCriteria": [
+        "internal/care defines CareLabel (wash max temp + mode, bleach, tumble dry, natural dry, iron level, professional care), CareMethod, ColorGroup, Fabric and Category types",
+        "Strictness ordering functions exist for temperature steps (95/60/40/30/cold/none) and wash modes (normal < mild < very_mild < hand < do_not_wash) with a Merge(a, b) returning the strictest combination",
+        "Category defaults provide weight_g and wears_before_wash for every category in docs/SPEC.md (e.g. t-shirt ~200g / 1 wear, jeans ~600g / 5 wears, blazer -> steam_only)",
+        "Table-driven tests cover Merge commutativity, idempotence and strictest-wins for every field; `go test ./internal/care/...` passes"
+      ],
+      "priority": 2,
+      "passes": false
+    },
+    {
+      "id": "US-003",
+      "title": "Planner: grouping, strictest-wins and strategies",
+      "description": "As a user I want my dirty items split into compatible loads according to the chosen strategy (quality / balanced / minimum).",
+      "acceptanceCriteria": [
+        "internal/planner exposes a pure function Plan(items, machine, strategy) (Plan, error) with no DB or HTTP imports",
+        "Items with care_method dry_clean / steam_only or wash mode do_not_wash are returned in a separate NotWashable list with a Russian recommendation",
+        "Color groups white/light/dark/colored never mix; items with bleeds=true get their own load except under strategy minimum where they may join dark with a warning",
+        "Each load's settings equal the strictest merge of its items (min temp, most delicate mode, min spin, strictest bleach and tumble)",
+        "Strategy tolerance is enforced: quality allows at most 1 downgrade step per item, balanced at most 2, minimum unlimited; a test shows the same input yields more loads under quality than under minimum",
+        "Test fixture reproduces the owner's case: his black polo with print (30°, mild, no tumble) and Liya's black underwear (40°, normal) end up in ONE dark load at 30° mild under balanced and minimum",
+        "Plan output is deterministic (same input twice -> deep-equal output), verified by test"
+      ],
+      "priority": 3,
+      "passes": false
+    },
+    {
+      "id": "US-004",
+      "title": "Planner: capacity, program matching, pre-treatment, drying, rationale",
+      "description": "As a user I want each load to fit the machine, map to a real program and come with clear Russian instructions.",
+      "acceptanceCriteria": [
+        "Loads are bin-packed by item weight against machine capacity (first-fit decreasing); mild/very_mild/wool loads are capped at 50% capacity; tested with an overflow case producing 2 loads",
+        "Each load selects a Program of the machine satisfying its constraints (temp <= program max, program mode as delicate or more); if none fits, the load carries a warning and a hand-wash recommendation",
+        "Hand-wash pseudo machine produces step-by-step Russian hand-wash instructions instead of a program",
+        "Pre-treatment steps are generated: inside-out for has_print, bleach suggestion only when every item allows it, soak suggestion when the basket flags heavy soil",
+        "Drying recommendation is the strictest of items: no tumble for has_print, flat dry for wool, out of direct sun for dark",
+        "Every load has a non-empty Russian rationale naming the limiting item, e.g. 'Ограничение задаёт «Поло FILA»: 30°, деликатная, без барабана'",
+        "`go test ./internal/planner/...` passes with coverage >= 85% (go test -cover)"
+      ],
+      "priority": 4,
+      "passes": false
+    },
+    {
+      "id": "US-005",
+      "title": "Persistence: schema, migrations, repositories",
+      "description": "As the system I need durable storage for households, users, items, machines, programs, baskets and loads.",
+      "acceptanceCriteria": [
+        "goose migrations embedded in internal/store/migrations create tables households, users, invites, sessions, items, care_labels (or columns on items), machines, programs, loads, load_items",
+        "sqlc config (sqlc.yaml) and generated code are committed; `sqlc generate` reproduces it without diff",
+        "Migrations run automatically on startup against SL_DB_PATH (default ./data/smart-laundry.db) using modernc.org/sqlite with foreign keys and WAL enabled",
+        "Repository tests against a temp SQLite file cover create/read/update/delete for items, machines with programs, and loads with their items"
+      ],
+      "priority": 5,
+      "passes": false
+    },
+    {
+      "id": "US-006",
+      "title": "Households, invite link and sessions",
+      "description": "As Ivan I want to create a household and send Liya an invite link so we share one wardrobe and basket.",
+      "acceptanceCriteria": [
+        "POST /api/households creates a household and its first user (display name only) and sets an httpOnly, SameSite=Lax session cookie",
+        "POST /api/households/{id}/invites returns a single-use invite token; POST /api/invites/{token}/accept creates a second user in the same household and logs them in",
+        "GET /api/me returns current user and household members; all other /api routes except health and invite accept return 401 without a valid session",
+        "Users can only access data of their own household (test: user from household A gets 404 for household B item)",
+        "HTTP tests cover the full flow with httptest"
+      ],
+      "priority": 6,
+      "passes": false
+    },
+    {
+      "id": "US-007",
+      "title": "Items API with wear tracking and photos",
+      "description": "As a user I want to manage clothing items, mark them worn and see their clean/dirty state.",
+      "acceptanceCriteria": [
+        "CRUD endpoints /api/items with validation; category defaults applied for weight_g and wears_before_wash when omitted",
+        "POST /api/items/{id}/wear increments wear_count and switches state to dirty when wear_count >= wears_before_wash; POST /api/items/{id}/dirty sets dirty directly",
+        "POST /api/items/{id}/photo accepts jpeg/png/webp up to 5 MB, stores it under SL_UPLOAD_DIR and serves it at GET /api/uploads/{file}",
+        "GET /api/items supports filters owner and state",
+        "HTTP tests cover create, validation errors, wear threshold transition and filters"
+      ],
+      "priority": 7,
+      "passes": false
+    },
+    {
+      "id": "US-008",
+      "title": "Machines and programs API",
+      "description": "As a user I want to register my washing machine and its programs, or choose hand wash.",
+      "acceptanceCriteria": [
+        "CRUD /api/machines with capacity_kg and nested programs (name, max_temp_c, max_spin, mode, has_prewash)",
+        "A household always has a built-in 'Ручная стирка' machine that cannot be deleted",
+        "A preset endpoint or seed offers a typical program set (Хлопок, Синтетика, Деликатная, Шерсть, Ручная, Быстрая, Спорт) that the user can apply to a new machine",
+        "HTTP tests cover create with programs, update, delete and the undeletable hand-wash machine"
+      ],
+      "priority": 8,
+      "passes": false
+    },
+    {
+      "id": "US-009",
+      "title": "Basket planning and load lifecycle API",
+      "description": "As a user I want to plan selected dirty items into loads, edit them, run them and close them so items become clean.",
+      "acceptanceCriteria": [
+        "POST /api/plan with item ids, machine id and strategy calls planner.Plan and persists the resulting loads with status created; items switch to state in_load",
+        "PATCH /api/loads/{id}/items moves an item between loads and recomputes the affected loads' settings and rationale, returning conflict warnings if the move breaks a hard rule",
+        "POST /api/loads/{id}/status enforces transitions created->running->drying->done and any->cancelled; invalid transitions return 409",
+        "done, archive and delete set the load's items to clean with wear_count 0; cancelled returns items to dirty",
+        "GET /api/loads lists active loads; GET /api/loads?archived=true lists history; state survives server restart (test reopens the DB)",
+        "HTTP tests cover plan, move, every valid and one invalid transition, and item state effects"
+      ],
+      "priority": 9,
+      "passes": false
+    },
+    {
+      "id": "US-010",
+      "title": "Frontend: onboarding, wardrobe and item form",
+      "description": "As Ivan or Liya I want a simple Russian mobile-first UI to join the household and add my clothes quickly.",
+      "acceptanceCriteria": [
+        "Onboarding pages: create household, copy invite link, accept invite (route /invite/[token])",
+        "Wardrobe page lists items as cards with photo, owner and state badge, filters by owner/state, and buttons 'Надел' and 'В грязное'",
+        "Item form is step-based (основное → цвет и ткань → бирка → фото) with care symbols chosen via labeled icon buttons, defaults prefilled from category",
+        "Typed API client in web/ (composables) with vitest tests for at least the items composable; `pnpm -C web typecheck` and lint pass",
+        "UI texts are Russian; layout works at 375px width (verified by a Playwright or manual screenshot recorded in progress.txt)"
+      ],
+      "priority": 10,
+      "passes": false
+    },
+    {
+      "id": "US-011",
+      "title": "Frontend: machines, basket and loads board",
+      "description": "As a user I want to pick dirty items, get loads with clear instructions, rearrange them and start them.",
+      "acceptanceCriteria": [
+        "Machines page: CRUD machines/programs with 'Применить типовой набор программ' button",
+        "Basket page: dirty items with checkboxes, machine select, strategy select labelled 'Бережно' / 'Баланс' / 'Меньше стирок', button 'Разбить на заходы'",
+        "Loads page: one card per load showing program, °C, spin, detergent hints, pre-treatment, drying advice and rationale; NotWashable items shown separately with their recommendation",
+        "'Редактировать' button bottom-left enables drag-and-drop of items between loads (vue-draggable-plus) and shows conflict warnings from the API; green 'Запустить' button bottom-right moves the load to running; further buttons advance to drying/done, plus cancel/archive/delete",
+        "History page lists archived loads",
+        "An end-to-end Playwright test (or scripted API+UI check) covers: add 3 items -> mark dirty -> plan -> start -> done -> items clean"
+      ],
+      "priority": 11,
+      "passes": false
+    },
+    {
+      "id": "US-012",
+      "title": "PWA, single-binary release and docs",
+      "description": "As the owner I want to install the app on my phone and run it as one binary at home.",
+      "acceptanceCriteria": [
+        "@vite-pwa/nuxt configured with Russian manifest (name 'Умная стирка'), icons 192/512, service worker caching the app shell; Lighthouse-style installability check documented",
+        "`make build` produces a single binary that serves API + SPA with client-side routing fallback to index.html for unknown non-/api paths (tested)",
+        "Dockerfile (multi-stage, distroless or alpine) and docker-compose.yml with a volume for ./data",
+        "README documents setup, env vars, backup of the SQLite file, and how to expose it on the home network",
+        "Final `make test`, `make lint`, `make build` all green"
+      ],
+      "priority": 12,
+      "passes": false
+    }
+  ]
+}
