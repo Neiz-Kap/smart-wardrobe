@@ -61,7 +61,7 @@
         "`go test ./internal/planner/...` passes with coverage >= 85% (go test -cover)"
       ],
       "priority": 4,
-      "passes": false
+      "passes": true
     },
     {
       "id": "US-005",
