@@ -16,6 +16,17 @@ the **same** 30° delicate load, saving water, without anyone reading a tag.
   <img src="docs/screenshots/wardrobe-375.png" alt="Wardrobe" width="230">
 </p>
 
+## The problem
+
+Sorting laundry by hand means reading care labels (ISO 3758 / GINETEX), remembering whose black polo bleeds, and still
+ending up with more half-empty loads than necessary. For two people sharing a household it also means nobody knows
+what is actually dirty.
+
+## The solution
+
+A deterministic planner turns "what we wore" into "what to wash with what, and how", with a rationale for every load.
+It runs as a PWA served by a single self-contained Go binary, so it can live on any always-on home machine.
+
 ## Why this project is interesting
 
 | | |
@@ -24,7 +35,7 @@ the **same** 30° delicate load, saving water, without anyone reading a tag.
 | **Care labels as an algebra** | "Strictest rule wins" is modelled as a merge over a bounded semilattice (commutative, associative, idempotent, with a neutral element). The laws are tested exhaustively over a label corpus rather than by a few hand-picked cases. |
 | **One artifact, zero runtime dependencies** | Go API + embedded Nuxt SPA in one static binary (`CGO_ENABLED=0`), SQLite via pure-Go `modernc.org/sqlite`, migrations embedded with `goose`. Runs from a 16 MB distroless, non-root image. |
 | **Type-safe data layer** | SQL is written as SQL and compiled by `sqlc` into typed Go; CI-style `sqlc diff` runs inside `make lint`, so generated code can never drift. |
-| **Concurrency treated seriously** | Race-prone transitions are single conditional statements inside a transaction (see [Design notes](#design-notes)), with regression tests. |
+| **Concurrency treated seriously** | Race-prone transitions are single conditional statements inside a transaction (see [Key decisions](#key-decisions)), with regression tests. |
 | **Tested at every level** | Table-driven unit tests, HTTP tests against a real temp SQLite file (including "restart the server and the state is still there"), vitest for client logic, and Playwright e2e at a 375px viewport with real drag-and-drop and offline mode. |
 | **Installable PWA** | Service-worker app shell, Russian manifest, offline banner. Verified by an e2e test that goes offline and reloads. |
 
@@ -90,7 +101,7 @@ flowchart TB
 | `internal/webui` | Embedded SPA with client-side-routing fallback, correct MIME types and cache headers |
 | `web/` | Nuxt app: typed API client, store factories, pages, PWA config, vitest and Playwright |
 
-## Design notes
+## Key decisions
 
 Decisions worth a closer look:
 
@@ -113,6 +124,11 @@ Decisions worth a closer look:
   over an injected API, so they are unit-tested with plain vitest. The typed client mirrors the Go DTOs.
 - **Honest e2e.** Drag-and-drop is tested with real mouse events through the actual `vue-draggable-plus`/SortableJS
   stack, and the PWA test goes offline and reloads to prove the shell comes from the service-worker cache.
+
+## Tests
+
+Table-driven Go unit tests, HTTP tests against a real temporary SQLite file, vitest for client logic and Playwright e2e
+at a 375px viewport. See [Development](#development) for the commands and coverage.
 
 ## Quick start
 
